@@ -1,4 +1,8 @@
 <script setup>
+import { useRoute, useRouter } from 'vue-router'
+import VideoCover from '@/components/VideoCover.vue'
+import request from '@/utils/axios/axios'
+import { ElMessage } from 'element-plus'
 import LikeButton from '@/components/LikeButton.vue'
 import { ref, watch, onMounted, onBeforeUnmount, computed } from 'vue'
 import ImagePreview from '@/components/ImagePreview.vue'
@@ -30,6 +34,27 @@ const failedImages = ref(new Set())
 
 const previewVisible = ref(false)
 const previewImage = ref(null)
+const route = useRoute()
+const router = useRouter()
+
+watch(() => route.query.work, async id => {
+  if (typeof id !== 'string' || !/^\d+$/.test(id)) return
+  try {
+    const { data } = await request.get('/social/images/' + id)
+    if (route.query.work === id) openPreview(data)
+  } catch (error) {
+    if (route.query.work === id) ElMessage.error(error.response?.data?.msg || error.message)
+  }
+}, { immediate: true })
+
+function updatePreview(value) {
+  previewVisible.value = value
+  if (!value && route.query.work) {
+    const query = { ...route.query }
+    delete query.work
+    router.replace({ query })
+  }
+}
 // previewVisible：弹窗是否打开。如果是那种跳转进入详细页面的也可以用priviewvisible
 
 // previewImage：列表使用分页，点击“加载更多”获取下一页。
@@ -55,7 +80,7 @@ async function loadImages(reset = true) {
     
     hasMore.value = true
     failedImages.value = new Set()
-    previewVisible.value = false
+    if (!route.query.work) previewVisible.value = false
   }
 // watch()：分类或排序改变时重新请求用[]承载监听的变量，watch()的第二个参数是回调函数，回调函数里面调用loadImages()重新加载图片列表。
 // watch 是监听器：
@@ -96,6 +121,7 @@ requestId === 2,currentRequestId !== requestId
     // map() 会遍历数组，为每条数据创建一个新的对象。
     const list = records.map((item) => ({
       id: item.id,
+      mediaType: item.mediaType,
       title: item.title || '未命名作品',
       author: item.author || '未知作者',
       authorId: item.authorId ?? null,
@@ -246,8 +272,9 @@ onBeforeUnmount(() => {
         :aria-label="`预览：${image.title}`"
         @click="openPreview(image)"
       >
+        <VideoCover v-if="image.mediaType === 'video'" :src="image.url" />
         <img
-          v-if="!failedImages.has(image.id)"
+          v-else-if="!failedImages.has(image.id)"
           :src="image.url"
           :alt="image.title"
           loading="lazy"
@@ -262,7 +289,7 @@ onBeforeUnmount(() => {
           v-if="!failedImages.has(image.id)"
           class="preview-tip"
         >
-          查看图片 ↗
+          查看作品 ↗
         </span>
       </button>
 
@@ -310,7 +337,7 @@ onBeforeUnmount(() => {
   </div>
 </template>
 <!-- 这里的v-model就是实现动态的渲染true和false -->
-     <ImagePreview v-model="previewVisible" :image="previewImage" />
+     <ImagePreview :model-value="previewVisible" @update:model-value="updatePreview" :image="previewImage" />
   </section>
 </template>
 <!-- 组件	主要用途	你网站里的例子

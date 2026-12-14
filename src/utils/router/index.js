@@ -9,7 +9,10 @@ const router=createRouter({
     children: [
         {path:'/find',name:'find',component:()=>import('@/views/find.vue')},
         {path:'/account',name:'account',component:()=>import('@/views/account.vue')},
-        {path:'/messages',name:'messages',component:()=>import('@/views/messages.vue')},
+        {path:'/messages/:peer([0-9]+)?',name:'messages',component:()=>import('@/views/messages.vue')},
+        {path:'/friends',name:'friends',component:()=>import('@/views/friends.vue')},
+        {path:'/publish',name:'publish',component:()=>import('@/views/publish.vue')},
+        {path:'/batch-upload',name:'batchUpload',component:()=>import('@/views/publish.vue'),props:{batch:true}},
         {path:'/searchPage',name:'searchPage',component:()=>import('@/views/search_page.vue')
         },
         {path:'/review',name:'review',component:()=>import('@/views/review.vue')},

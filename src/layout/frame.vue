@@ -73,4 +73,9 @@ import Header from '@/layout/header.vue'
   min-height: 0;
   overflow: auto;
 }
+@media (max-width: 620px) {
+  .app-sidebar { width: 150px; }
+  .app-header { padding-inline: 0; }
+  .app-main { padding: 12px; }
+}
 </style>

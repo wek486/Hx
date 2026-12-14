@@ -42,6 +42,7 @@ async function loadPictures() {
     if (disposed) return
     const records = Array.isArray(result.data) ? result.data : result.data?.records
     pictures.value = (Array.isArray(records) ? records : []).filter((item) => {
+      if (item.mediaType === 'video') return false
       try { return ['http:', 'https:'].includes(new URL(item.url).protocol) } catch { return false }
     })
     pictureIndex.value = Math.floor(Math.random() * pictures.value.length) || 0

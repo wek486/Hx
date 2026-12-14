@@ -1,4 +1,5 @@
 <script setup>
+import VideoCover from '@/components/VideoCover.vue'
 import LikeButton from '@/components/LikeButton.vue'
 import { useRoute } from 'vue-router'
 import { computed, ref, watch, onBeforeUnmount } from 'vue'
@@ -124,6 +125,7 @@ async function loadResults(reset = true) {
       authorUserId: item.authorUserId ?? null,
       avatarUrl: item.avatarUrl || '',
       url: item.url,
+      mediaType: item.mediaType,
       originalUrl: item.originalUrl || item.url,
       likes: Number(item.likes) || 0,
     }))
@@ -321,8 +323,9 @@ onBeforeUnmount(() => {
             :aria-label="`预览：${image.title}`"
             @click="openPreview(image)"
           >
+            <VideoCover v-if="image.mediaType === 'video'" :src="image.url" />
             <img
-              v-if="!failedImages.has(image.id)"
+              v-else-if="!failedImages.has(image.id)"
               :src="image.url"
               :alt="image.title"
               loading="lazy"

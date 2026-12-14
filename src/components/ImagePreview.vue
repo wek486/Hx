@@ -1,4 +1,5 @@
 <script setup>
+import request from '@/utils/axios/axios'
 import LikeButton from '@/components/LikeButton.vue'
 import { computed, ref, watch } from 'vue'
 import CommentPanel from '@/components/CommentPanel.vue'
@@ -12,6 +13,31 @@ const emit = defineEmits(['update:modelValue'])
 const router = useRouter()
 const route = useRoute()
 const expanded = ref(false)
+const shareFriends = ref([])
+const loadingFriends = ref(false)
+
+async function loadShareFriends() {
+  const token = authSession.value?.token
+  if (!token) return
+  shareFriends.value = []
+  loadingFriends.value = true
+  try {
+    const { data } = await request.get('/social/friends')
+    if (token === authSession.value?.token) {
+      shareFriends.value = data.filter(row => !row.blocked && row.status === 'ACCEPTED')
+    }
+  } catch (error) {
+    ElMessage.error(error.response?.data?.msg || error.message)
+  } finally {
+    loadingFriends.value = false
+  }
+}
+function shareWith(peer) {
+  const work = props.image?.id
+  if (!peer || !work) return
+  emit('update:modelValue', false)
+  router.push({ name: 'messages', params: { peer }, query: { work } })
+}
 watch(() => props.modelValue, () => { expanded.value = false })
 const failedImage = ref(false)
 const author = computed(() => authorFromImage(props.image))
@@ -44,17 +70,31 @@ async function toggleFollow() {
 </script>
 
 <template>
-  <el-dialog class="hx-image-detail" :model-value="modelValue" :title="image?.title || '图片预览'" width="min(1380px, 96vw)" :fullscreen="expanded" append-to-body align-center destroy-on-close @update:model-value="emit('update:modelValue', $event)">
-    <template #header><div class="detail-header"><div><span class="eyebrow">HX · 作品详情</span><h2>{{ image?.title || '图片预览' }}</h2></div><el-button class="expand-button" text @click="expanded = !expanded">{{ expanded ? '退出全屏 ↙' : '全屏查看 ↗' }}</el-button></div></template>
+  <el-dialog class="hx-image-detail" :model-value="modelValue" :title="image?.title || '作品预览'" width="min(1380px, 96vw)" :fullscreen="expanded" append-to-body align-center destroy-on-close @update:model-value="emit('update:modelValue', $event)">
+    <template #header><div class="detail-header"><div><span class="eyebrow">HX · 作品详情</span><h2>{{ image?.title || '作品预览' }}</h2></div><el-button class="expand-button" text @click="expanded = !expanded">{{ expanded ? '退出全屏 ↙' : '全屏查看 ↗' }}</el-button></div></template>
     <div v-if="image" class="detail" :class="{ expanded }">
       <div class="artwork">
-        <img v-if="!failedImage" :src="image.originalUrl || image.url" :alt="image.title" @error="failedImage = true" />
-        <div v-else class="unavailable"><span aria-hidden="true">▧</span><p>图片暂时无法加载</p><small>仍可查看作者信息和参与评论</small></div>
+        <video v-if="image.mediaType === 'video' && !failedImage" :key="image.id"
+          :src="image.originalUrl || image.url" controls playsinline preload="metadata" @error="failedImage = true" />
+        <img v-else-if="!failedImage" :src="image.originalUrl || image.url" :alt="image.title" @error="failedImage = true" />
+        <div v-else class="unavailable"><span aria-hidden="true">▧</span><p>作品暂时无法加载</p><small>仍可查看作者信息和参与评论</small></div>
       </div>
       <aside class="discussion-panel">
         <div class="author-panel"><div class="author-profile"><el-avatar :key="author.key + author.avatarUrl" :size="46" :src="author.avatarUrl">{{ author.name.slice(0, 1) || '作' }}</el-avatar><div class="author-name"><span>作品作者</span><h3>{{ author.name || '未知作者' }}</h3></div></div><el-button :type="followed || ownAuthor || missingAuthor ? 'default' : 'primary'" :disabled="ownAuthor || missingAuthor || followLoading || !!followError" round size="small" @click="toggleFollow">{{ ownAuthor ? '我自己' : missingAuthor ? '暂无作者' : followed ? '已关注 · 取消' : canFollow ? '＋ 关注' : '登录关注' }}</el-button></div>
         <router-link class="following-link" to="/stars" @click="emit('update:modelValue', false)">查看我的关注 →</router-link>
         <div class="work-actions"><LikeButton :image="image" @login="emit('update:modelValue', false)" /><router-link to="/likes" @click="emit('update:modelValue', false)">点赞的作品 →</router-link></div>
+        <div v-if="authSession && image.id" class="share-row">
+          <el-dropdown trigger="click" @visible-change="visible => visible && loadShareFriends()" @command="shareWith">
+            <el-button size="small">分享给好友</el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item v-if="loadingFriends" disabled>正在加载好友…</el-dropdown-item>
+                <el-dropdown-item v-else-if="!shareFriends.length" disabled>暂无可分享的好友</el-dropdown-item>
+                <el-dropdown-item v-for="person in shareFriends" :key="person.id" :command="person.id">{{ person.nickname }}</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </div>
         <CommentPanel :image="image" @login="goLogin" />
       </aside>
     </div>
@@ -73,7 +113,8 @@ async function toggleFollow() {
 .detail { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 26px; height: min(76dvh, 820px); }
 .detail.expanded { height: calc(100dvh - 130px); }
 .artwork { display: grid; place-items: center; min-height: 0; min-width: 0; height: 100%; background: #f3f7fc; border-radius: 14px; overflow: hidden; }
-.artwork img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.share-row { padding-bottom: 12px; }
+.artwork img, .artwork video { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .unavailable { padding: 32px; text-align: center; color: #8290a5; } .unavailable > span { font-size: 40px; color: #b6cce4; } .unavailable p { margin: 14px 0 8px; } .unavailable small { font-size: 12px; }
 .discussion-panel { display: flex; flex-direction: column; min-height: 0; padding: 4px 4px 4px 0; }
 .author-panel { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0; }

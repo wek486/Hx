@@ -1,4 +1,5 @@
 <script setup>
+import VideoCover from '@/components/VideoCover.vue'
 import { computed, ref } from 'vue'
 import ImagePreview from '@/components/ImagePreview.vue'
 import LikeButton from '@/components/LikeButton.vue'
@@ -28,7 +29,7 @@ function preview(image) { previewImage.value = image; previewVisible.value = tru
       <div v-else-if="!filtered.length" class="state"><h2>没有找到相关作品</h2><p>换个关键词试试，或清空搜索。</p><el-button @click="keyword = ''">清空搜索</el-button></div>
       <div v-else class="gallery">
         <article v-for="entry in filtered.slice(0, visibleCount)" :key="entry.key" class="card">
-          <button type="button" class="cover" :aria-label="`查看作品：${entry.image.title}`" @click="preview(entry.image)"><el-image :src="entry.image.url || entry.image.originalUrl" fit="cover" loading="lazy"><template #error><span class="image-error">图片暂时无法加载<br /><small>点击仍可查看详情</small></span></template></el-image><span class="preview-tip">查看详情 ↗</span></button>
+          <button type="button" class="cover" :aria-label="`查看作品：${entry.image.title}`" @click="preview(entry.image)"><VideoCover v-if="entry.image.mediaType === 'video'" :src="entry.image.url" /><el-image v-else :src="entry.image.url || entry.image.originalUrl" fit="cover" loading="lazy"><template #error><span class="image-error">图片暂时无法加载<br /><small>点击仍可查看详情</small></span></template></el-image><span class="preview-tip">查看详情 ↗</span></button>
           <div class="card-body"><h2>{{ entry.image.title || '未命名作品' }}</h2><div class="meta"><span class="author">{{ entry.image.author || '未知作者' }}</span><LikeButton :image="entry.image" compact /></div></div>
         </article>
       </div>

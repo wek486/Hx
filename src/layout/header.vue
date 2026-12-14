@@ -154,4 +154,10 @@ placement="bottom-end"：将菜单显示在触发元素下方，并向其末端�
 .avatar-box:hover {
   color: #409eff;
 }
+@media (max-width: 620px) {
+  .top-nav { gap: 8px; padding-inline: 10px; }
+  .logo { display: none; }
+  .search-box { flex: 1; min-width: 0; max-width: none; }
+  .avatar-box > span:not(.el-avatar) { display: none; }
+}
 </style>

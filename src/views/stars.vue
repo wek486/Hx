@@ -1,4 +1,5 @@
 <script setup>
+import VideoCover from '@/components/VideoCover.vue'
 import { computed, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import ImagePreview from '@/components/ImagePreview.vue'
@@ -35,7 +36,7 @@ function preview(author) {
       <div v-else-if="!filtered.length" class="state"><h2>没有找到这位作者</h2><p>试试其他名字，或清空搜索。</p><el-button @click="keyword = ''">清空搜索</el-button></div>
       <div v-else class="authors">
         <article v-for="author in filtered" :key="author.key" class="author-card">
-          <div class="cover"><el-image v-if="author.coverUrl" :src="author.coverUrl" fit="cover" loading="lazy"><template #error><span class="cover-empty">每一份热爱，都值得被发现</span></template></el-image><span v-else class="cover-empty">灵感，正在发生</span></div>
+          <div class="cover"><VideoCover v-if="author.image?.mediaType === 'video'" :src="author.coverUrl" /><el-image v-else-if="author.coverUrl" :src="author.coverUrl" fit="cover" loading="lazy"><template #error><span class="cover-empty">每一份热爱，都值得被发现</span></template></el-image><span v-else class="cover-empty">灵感，正在发生</span></div>
           <div class="author-body"><el-avatar :size="54" :src="author.avatarUrl">{{ author.name.slice(0, 1) }}</el-avatar><h2>{{ author.name }}</h2><p>已加入你的关注</p><div class="actions"><el-button type="primary" plain round :disabled="!author.image" @click="preview(author)">查看作品</el-button><el-button round @click="remove(author)">取消关注</el-button></div></div>
         </article>
       </div>
