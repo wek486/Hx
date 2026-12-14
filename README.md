@@ -2,7 +2,7 @@
 
 # Hx · 图片分享社区
 
-浏览图片和短视频，发现作者，加好友私信，发布自己的作品。
+浏览图片和短视频，发现作者，加好友私信，发布自己的作品
 
 ![Vue 3](https://img.shields.io/badge/Vue%203-42b883?style=flat-square) ![Vite](https://img.shields.io/badge/Vite-646cff?style=flat-square) ![Element Plus](https://img.shields.io/badge/Element%20Plus-409eff?style=flat-square)
 
