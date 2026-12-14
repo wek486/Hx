@@ -2,7 +2,7 @@
 
 # Hx · 图片分享社区
 
-浏览喜欢的图片，发现作者，留下关注、点赞与评论。
+浏览图片和短视频，发现作者，加好友私信，发布自己的作品。
 
 ![Vue 3](https://img.shields.io/badge/Vue%203-42b883?style=flat-square) ![Vite](https://img.shields.io/badge/Vite-646cff?style=flat-square) ![Element Plus](https://img.shields.io/badge/Element%20Plus-409eff?style=flat-square)
 
@@ -10,7 +10,7 @@
 
 ---
 
-<p align="center"><a href="https://github.com/wek486/hx.h">配套后端</a> · <a href="./GITHUB-PAGES.md">部署指南</a> · <a href="./FOLLOW-NOTES.md">关注功能说明</a></p>
+<p align="center"><a href="https://wek486.github.io/Hx/#/find"><b>在线访问</b></a> · <a href="https://github.com/wek486/hx.h">配套后端</a> · <a href="./GITHUB-PAGES.md">部署指南</a> · <a href="./FOLLOW-NOTES.md">关注功能说明</a></p>
 
 ## 界面预览
 
@@ -20,8 +20,10 @@
 
 | 模块 | 内容 |
 | --- | --- |
-| 图片发现 | 图片列表、搜索与图片预览 |
+| 作品发现 | 图片与视频混排列表、搜索、预览，视频显示封面 |
+| 作品发布 | 上传图片或视频作品；管理员可批量上传 |
 | 社交互动 | 关注作者、点赞作品与评论 |
+| 好友与私信 | 搜索用户、好友申请与同意、拉黑；私信收件箱、未读提醒、已读同步 |
 | 个人空间 | 个人主页、最近互动、账号资料与头像 |
 | 账号流程 | 登录、注册、退出与密码修改 |
 | 评论管理 | 管理员审核入口，与后端权限配合 |
@@ -44,16 +46,14 @@ npm run build
 npm run preview
 ```
 
-以上为仓库脚本与配置对应的操作，本次文档整理未重新构建应用。
-
 ## 项目结构
 
 | 位置 | 职责 |
 | --- | --- |
-| `src/views/` | 发现、搜索、账号与设置等页面 |
-| `src/components/` | 图片预览、评论、点赞等组件 |
+| `src/views/` | 发现、搜索、发布、好友、私信、账号与设置等页面 |
+| `src/components/` | 图片预览、视频封面、评论、点赞等组件 |
 | `src/api/` | 账号、搜索与社交接口 |
-| `src/stores/` | 关注和点赞状态 |
+| `src/stores/` | 关注、点赞、私信收件箱与权限状态 |
 | `src/utils/router/` | 路由配置 |
 | `src/utils/axios/` | 请求与媒体地址处理 |
 | `src/layout/` | 导航和页面框架 |
